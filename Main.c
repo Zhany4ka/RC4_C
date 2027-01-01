@@ -36,10 +36,10 @@ void rc4_decrypt(unsigned char *ciphertext, unsigned char *plaintext, int length
     rc4(ciphertext, plaintext, length, key, keylength);
 }
 
-int main() {
+int main(void) {
     unsigned char plaintext[] = "This is a plaintext message.";
-    unsigned char ciphertext[strlen((char *)plaintext)];
-    unsigned char decryptedtext[strlen((char *)plaintext)];
+    unsigned char ciphertext[sizeof plaintext - 1];
+    unsigned char decryptedtext[sizeof plaintext];
     unsigned char key[] = "Key";
     int length = strlen((char *)plaintext);
 
@@ -54,6 +54,7 @@ int main() {
 
     rc4_decrypt(ciphertext, decryptedtext, length, key, strlen((char *)key));
 
+    decryptedtext[length] = 0;
     printf("Decryptedtext: %s\n", decryptedtext);
 
     return 0;
