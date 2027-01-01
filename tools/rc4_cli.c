@@ -107,7 +107,14 @@ static int run_self_test(void)
     static const uint8_t expected[] = {
         0xbb, 0xf3, 0x16, 0xe8, 0xd9, 0x40, 0xaf, 0x0a, 0xd3
     };
+    static const uint8_t drop_key[] = {1, 2, 3, 4, 5};
+    static const uint8_t expected_drop[] = {
+        0x69, 0x82, 0x94, 0x4f, 0x18, 0xfc, 0x82, 0xd5,
+        0x89, 0xc4, 0x03, 0xa4, 0x7a, 0x0d, 0x09, 0x19
+    };
     uint8_t output[sizeof(input) - 1];
+    uint8_t zeros[sizeof(expected_drop)] = {0};
+    uint8_t dropped[sizeof(expected_drop)];
 
     if (rc4_crypt(key, sizeof(key) - 1, input, output, sizeof(output), 0) != RC4_OK) {
         return 1;
@@ -115,7 +122,13 @@ static int run_self_test(void)
     if (memcmp(output, expected, sizeof(expected)) != 0) {
         return 1;
     }
-    printf("self-test: OK (Key/Plaintext -> bbf316e8d940af0ad3)\n");
+    if (rc4_crypt(drop_key, sizeof(drop_key), zeros, dropped, sizeof(dropped), 16) != RC4_OK) {
+        return 1;
+    }
+    if (memcmp(dropped, expected_drop, sizeof(expected_drop)) != 0) {
+        return 1;
+    }
+    printf("self-test: OK (2 vectors: Key/Plaintext and RFC 6229 drop=16)\n");
     return 0;
 }
 
