@@ -133,6 +133,11 @@ class Rc4CliTests(unittest.TestCase):
         self.assertIn(b"self-test: OK", result.stdout)
         self.assertIn(b"bbf316e8d940af0ad3", result.stdout)
 
+    def test_upper_flag_prints_uppercase_hex(self):
+        result = run_cli("--key-text", "Key", "--input-text", "Plaintext", "--upper")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.decode().strip(), "BBF316E8D940AF0AD3")
+
     def test_usage_errors_exit_with_code_two(self):
         cases = [
             [],

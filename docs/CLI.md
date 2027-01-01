@@ -19,6 +19,7 @@ rc4-tool --key-hex HEX [input option] [options]
 | *(no input option)* | Raw bytes read from stdin until EOF |
 | `--drop N` | Discard `N` keystream bytes first (non-negative decimal) |
 | `--output-raw` | Write raw bytes to stdout instead of lowercase hex |
+| `--upper` | Print hex digits in uppercase (ignored with `--output-raw`) |
 | `--output-file PATH` | Write raw bytes to a file |
 | `--self-test` | Run the built-in Key/Plaintext vector and print the result |
 | `--version` | Print `rc4-tool <version>` |

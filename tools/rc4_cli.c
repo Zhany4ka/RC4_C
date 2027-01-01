@@ -33,6 +33,7 @@ static void print_usage(FILE *stream)
             "Options:\n"
             "  --drop N            Discard N keystream bytes before processing\n"
             "  --output-raw        Write raw bytes to stdout instead of hex\n"
+            "  --upper             Print hex digits in upper case\n"
             "  --output-file PATH  Write raw bytes to a file\n"
             "  --self-test         Run the built-in known-answer test\n"
             "  --version           Print the tool version\n"
@@ -84,9 +85,11 @@ static int parse_hex(const char *text, uint8_t **output, size_t *output_length)
     return 0;
 }
 
-static void print_hex(const uint8_t *bytes, size_t length, FILE *stream)
+static void print_hex(const uint8_t *bytes, size_t length, FILE *stream, int uppercase)
 {
-    static const char digits[] = "0123456789abcdef";
+    static const char lower_digits[] = "0123456789abcdef";
+    static const char upper_digits[] = "0123456789ABCDEF";
+    const char *digits = uppercase ? upper_digits : lower_digits;
     size_t index;
 
     for (index = 0; index < length; index++) {
@@ -188,6 +191,7 @@ int main(int argc, char **argv)
     const char *output_file = NULL;
     const char *drop_text = NULL;
     int output_raw = 0;
+    int uppercase = 0;
     int index;
     int status = 1;
     uint8_t *key = NULL;
@@ -219,6 +223,10 @@ int main(int argc, char **argv)
         }
         if (strcmp(argument, "--output-raw") == 0) {
             output_raw = 1;
+            continue;
+        }
+        if (strcmp(argument, "--upper") == 0) {
+            uppercase = 1;
             continue;
         }
 
@@ -440,7 +448,7 @@ int main(int argc, char **argv)
             goto cleanup;
         }
     } else {
-        print_hex(output, input_length, stdout);
+        print_hex(output, input_length, stdout, uppercase);
     }
     status = 0;
 
