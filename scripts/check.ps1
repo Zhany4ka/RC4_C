@@ -52,6 +52,20 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
+$roundtripExe = Join-Path $out "example-roundtrip$suffix"
+Compile @((Join-Path $root 'src/rc4.c'), (Join-Path $root 'examples/roundtrip.c')) $roundtripExe
+& $roundtripExe 'check script' | Out-Host
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+$chunksExe = Join-Path $out "example-chunks$suffix"
+Compile @((Join-Path $root 'src/rc4.c'), (Join-Path $root 'examples/chunks.c')) $chunksExe
+& $chunksExe | Out-Host
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
 $toolExe = Join-Path $out "rc4-tool$suffix"
 Compile @((Join-Path $root 'src/rc4.c'), (Join-Path $root 'tools/rc4_cli.c')) $toolExe
 

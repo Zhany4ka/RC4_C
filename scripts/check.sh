@@ -39,6 +39,14 @@ common="-std=c17 -O2 -Wall -Wextra -Wpedantic -Werror -I$root/include"
 "$out/rc4-demo"
 
 # shellcheck disable=SC2086
+"$@" $common "$root/src/rc4.c" "$root/examples/roundtrip.c" -o "$out/example-roundtrip"
+"$out/example-roundtrip" "check script"
+
+# shellcheck disable=SC2086
+"$@" $common "$root/src/rc4.c" "$root/examples/chunks.c" -o "$out/example-chunks"
+"$out/example-chunks"
+
+# shellcheck disable=SC2086
 "$@" $common "$root/src/rc4.c" "$root/tools/rc4_cli.c" -o "$out/rc4-tool"
 
 if command -v python3 >/dev/null 2>&1; then
