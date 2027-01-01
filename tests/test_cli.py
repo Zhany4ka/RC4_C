@@ -107,6 +107,17 @@ class Rc4CliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, reference_rc4(key, payload))
 
+    def test_unwritable_output_file_exits_with_code_one(self):
+        with tempfile.TemporaryDirectory() as directory:
+            missing_parent = Path(directory) / "missing" / "output.bin"
+            result = run_cli(
+                "--key-hex", "00",
+                "--input-hex", "00",
+                "--output-file", str(missing_parent),
+            )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(b"Could not open output file", result.stderr)
+
     def test_encrypt_then_decrypt_round_trip(self):
         key = b"round trip key"
         payload = b"hello, rc4" * 10
@@ -155,6 +166,7 @@ class Rc4CliTests(unittest.TestCase):
             ["--key-hex", "00", "--input-hex", "zz"],
             ["--key-hex", "00", "--input-hex", "", "--drop", "-1"],
             ["--key-hex", "00", "--input-hex", "", "--drop", "abc"],
+            ["--key-hex", "00", "--input-hex", "", "--drop", "99999999999999999999999999999999"],
             ["--key-hex", "00", "--input-hex", "", "--bogus"],
             ["--key-hex"],
             ["--key-hex", "00", "--key-text", "x", "--input-hex", ""],
