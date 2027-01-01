@@ -56,8 +56,10 @@ the most obvious initial-keystream biases.
 
 ## Known weaknesses
 
-- The first output byte has a measurable bias toward zero, and the first
-  output bytes of related keys are correlated (Fluhrer–McGrew).
+- The second output byte is biased toward zero: it is zero with probability
+  about 2/256 instead of 1/256 (Mantin–Shamir). `tools/rc4_bias.c` measures
+  this on pseudo-random keys; the first byte is close to uniform.
+- The first output bytes of related keys are correlated (Fluhrer–McGrew).
 - Many long-term keystream biases exist; statistical recovery attacks exploit
   them.
 - Key reuse across related protocols has produced practical attacks on WEP,

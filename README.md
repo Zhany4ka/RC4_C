@@ -16,6 +16,7 @@ cipher, built for study and known-answer testing.
 | `Main.c` | Original demo, now built on the library (same output as before) |
 | `tools/rc4_cli.c` | `rc4-tool` command-line utility |
 | `tools/rc4_benchmark.c` | Approximate throughput measurement |
+| `tools/rc4_bias.c` | Second-byte keystream bias demonstration |
 | `examples/` | Round-trip and streaming examples |
 | `tests/test_rc4.c` | Known-answer, streaming, key-length, wipe and error tests (98 checks) |
 | `tests/test_cli.py` | CLI modes, round-trips, binary output and exit codes (11 tests) |
@@ -63,7 +64,8 @@ Input comes from `--input-hex`, `--input-text`, `--input-file` or raw stdin
 when no input option is given. Output is lowercase hex, raw bytes with
 `--output-raw`, or a raw file with `--output-file`. `--help` lists every
 option and `--version` prints the tool version. Encryption and decryption are
-the same XOR operation.
+the same XOR operation. `--upper` prints uppercase hex and `--self-test` runs
+the built-in known-answer vector.
 
 Keys on the command line are visible to other processes; use only synthetic
 test keys with this tool.
@@ -119,6 +121,8 @@ see [fuzz/README.md](fuzz/README.md).
 - [docs/TEST_VECTORS.md](docs/TEST_VECTORS.md) — vectors used by the tests
 - [docs/CLI.md](docs/CLI.md) — command-line examples and exit codes
 - [docs/BENCHMARK.md](docs/BENCHMARK.md) — benchmark method and sample output
+- [docs/BIAS.md](docs/BIAS.md) — keystream bias demonstration and sample output
+- [docs/MIGRATION.md](docs/MIGRATION.md) — upgrading from the original `Main.c`
 - [SECURITY.md](SECURITY.md) — scope and cautions
 - [CHANGELOG.md](CHANGELOG.md) — changes in this fork
 
