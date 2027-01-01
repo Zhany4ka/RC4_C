@@ -13,6 +13,7 @@ rc4-tool --key-hex HEX [input option] [options]
 | --- | --- |
 | `--key-hex HEX` | Key bytes as even-length hexadecimal |
 | `--key-text TEXT` | Key bytes as text (UTF-8/ASCII) |
+| `--key-file PATH` | Key bytes read from a file in binary mode |
 | `--input-hex HEX` | Input bytes as even-length hexadecimal |
 | `--input-text TEXT` | Input bytes as text |
 | `--input-file PATH` | Input bytes read from a file in binary mode |
@@ -26,7 +27,8 @@ rc4-tool --key-hex HEX [input option] [options]
 | `-h`, `--help` | Print usage and the security warning |
 
 Tokens of the form `--name=value` are accepted for value options. Specify
-exactly one key option, at most one input option and at most one occurrence of
+exactly one key option (`--key-hex`, `--key-text` or `--key-file`), at most one
+input option and at most one occurrence of
 each other option.
 
 ## Examples

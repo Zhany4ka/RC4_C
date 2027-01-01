@@ -138,6 +138,14 @@ class Rc4CliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.decode().strip(), "BBF316E8D940AF0AD3")
 
+    def test_key_can_be_read_from_a_binary_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            key_path = Path(directory) / "key.bin"
+            key_path.write_bytes(b"Key")
+            result = run_cli("--key-file", str(key_path), "--input-hex", "506c61696e74657874")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.decode().strip(), "bbf316e8d940af0ad3")
+
     def test_usage_errors_exit_with_code_two(self):
         cases = [
             [],
@@ -150,6 +158,7 @@ class Rc4CliTests(unittest.TestCase):
             ["--key-hex", "00", "--input-hex", "", "--bogus"],
             ["--key-hex"],
             ["--key-hex", "00", "--key-text", "x", "--input-hex", ""],
+            ["--key-hex", "00", "--key-file", "x", "--input-hex", ""],
             ["--key-hex", "00", "--input-hex", "", "--input-text", "x"],
             ["--key-hex", "00", "--input-hex", "", "--drop", "1", "--drop", "2"],
         ]
@@ -169,6 +178,10 @@ class Rc4CliTests(unittest.TestCase):
         missing = run_cli("--key-hex", "00", "--input-file", "does-not-exist.bin")
         self.assertEqual(missing.returncode, 1)
         self.assertIn(b"Could not open input file", missing.stderr)
+
+        missing_key = run_cli("--key-file", "missing-key.bin", "--input-hex", "")
+        self.assertEqual(missing_key.returncode, 1)
+        self.assertIn(b"Could not open key file", missing_key.stderr)
 
 
 if __name__ == "__main__":

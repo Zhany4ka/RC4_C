@@ -24,6 +24,7 @@ static void print_usage(FILE *stream)
             "Key (exactly one):\n"
             "  --key-hex HEX       Key bytes as an even-length hexadecimal string\n"
             "  --key-text TEXT     Key bytes as UTF-8/ASCII text\n"
+            "  --key-file PATH     Key bytes read from a file in binary mode\n"
             "\n"
             "Input (at most one; default: read raw bytes from stdin):\n"
             "  --input-hex HEX     Input bytes as hexadecimal\n"
@@ -185,6 +186,7 @@ int main(int argc, char **argv)
 {
     const char *key_hex = NULL;
     const char *key_text = NULL;
+    const char *key_file = NULL;
     const char *input_hex = NULL;
     const char *input_text = NULL;
     const char *input_file = NULL;
@@ -252,6 +254,18 @@ int main(int argc, char **argv)
                 return 2;
             }
             key_text = value;
+            continue;
+        }
+        matched = option_value(argument, "--key-file", argc, argv, &index, &value);
+        if (matched < 0) {
+            return report_missing(argument);
+        }
+        if (matched > 0) {
+            if (key_file != NULL) {
+                fprintf(stderr, "Key options may be specified only once.\n");
+                return 2;
+            }
+            key_file = value;
             continue;
         }
 
@@ -322,8 +336,8 @@ int main(int argc, char **argv)
         return 2;
     }
 
-    if ((key_hex == NULL) == (key_text == NULL)) {
-        fprintf(stderr, "Specify exactly one of --key-hex or --key-text.\n");
+    if ((key_hex != NULL) + (key_text != NULL) + (key_file != NULL) != 1) {
+        fprintf(stderr, "Specify exactly one key option: --key-hex, --key-text or --key-file.\n");
         return 2;
     }
     if ((input_hex != NULL) + (input_text != NULL) + (input_file != NULL) > 1) {
@@ -341,7 +355,7 @@ int main(int argc, char **argv)
             fprintf(stderr, "Out of memory while reading the key.\n");
             return 1;
         }
-    } else {
+    } else if (key_text != NULL) {
         key_length = strlen(key_text);
         key = (uint8_t *)malloc(key_length > 0 ? key_length : 1);
         if (key == NULL) {
@@ -349,6 +363,18 @@ int main(int argc, char **argv)
             return 1;
         }
         memcpy(key, key_text, key_length);
+    } else {
+        FILE *stream = fopen(key_file, "rb");
+        if (stream == NULL) {
+            fprintf(stderr, "Could not open key file: %s\n", key_file);
+            return 1;
+        }
+        if (read_all(stream, &key, &key_length) != 0) {
+            fprintf(stderr, "Could not read key file: %s\n", key_file);
+            fclose(stream);
+            return 1;
+        }
+        fclose(stream);
     }
 
     if (drop_text != NULL) {
