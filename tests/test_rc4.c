@@ -292,6 +292,98 @@ static void test_wipe(void)
     check(ctx.i == 0 && ctx.j == 0, "wipe leaves indices zero");
 }
 
+static void test_key_lengths_and_large_stream(void)
+{
+    uint8_t key[256];
+    uint8_t plain[32];
+    uint8_t cipher[32];
+    uint8_t restored[32];
+    size_t key_length;
+    size_t index;
+
+    for (index = 0; index < sizeof(plain); index++) {
+        plain[index] = (uint8_t)(index * 9 + 1);
+    }
+    for (key_length = 1; key_length <= RC4_KEY_LENGTH_MAX; key_length++) {
+        for (index = 0; index < key_length; index++) {
+            key[index] = (uint8_t)(index * 13 + key_length);
+        }
+        if (rc4_crypt(key, key_length, plain, cipher, sizeof(plain), 0) != RC4_OK) {
+            check(0, "key length encryption failed");
+            return;
+        }
+        if (rc4_crypt(key, key_length, cipher, restored, sizeof(cipher), 0) != RC4_OK ||
+            memcmp(plain, restored, sizeof(plain)) != 0) {
+            check(0, "key length round trip failed");
+            return;
+        }
+    }
+    check(1, "all key lengths from 1 to 256 round-trip");
+
+    {
+        const size_t large_length = 100000;
+        uint8_t *large_plain = (uint8_t *)malloc(large_length);
+        uint8_t *large_cipher = (uint8_t *)malloc(large_length);
+        uint8_t *large_chunked = (uint8_t *)malloc(large_length);
+        uint8_t *large_restored = (uint8_t *)malloc(large_length);
+        rc4_ctx ctx;
+        size_t offset;
+
+        if (large_plain == NULL || large_cipher == NULL ||
+            large_chunked == NULL || large_restored == NULL) {
+            free(large_plain);
+            free(large_cipher);
+            free(large_chunked);
+            free(large_restored);
+            check(0, "large stream allocation failed");
+            return;
+        }
+        for (index = 0; index < large_length; index++) {
+            large_plain[index] = (uint8_t)(index * 17 + 5);
+        }
+        check(rc4_crypt(key, 16, large_plain, large_cipher, large_length, 0) == RC4_OK,
+              "large one-shot encryption");
+        check(rc4_init(&ctx, key, 16) == RC4_OK, "large chunked init");
+        offset = 0;
+        while (offset < large_length) {
+            size_t chunk = 777;
+            if (chunk > large_length - offset) {
+                chunk = large_length - offset;
+            }
+            if (rc4_process(&ctx, large_plain + offset, large_chunked + offset, chunk) != RC4_OK) {
+                check(0, "large chunk failed");
+                break;
+            }
+            offset += chunk;
+        }
+        rc4_wipe(&ctx);
+        check(memcmp(large_cipher, large_chunked, large_length) == 0,
+              "large chunked equals one-shot");
+        check(rc4_crypt(key, 16, large_cipher, large_restored, large_length, 0) == RC4_OK,
+              "large decrypt");
+        check(memcmp(large_plain, large_restored, large_length) == 0,
+              "large round trip");
+        free(large_plain);
+        free(large_cipher);
+        free(large_chunked);
+        free(large_restored);
+    }
+}
+
+static void test_discard_roundtrip(void)
+{
+    const uint8_t key[] = {1, 2, 3};
+    uint8_t plain[] = "discarded stream";
+    uint8_t cipher[sizeof plain];
+    uint8_t restored[sizeof plain];
+
+    check(rc4_crypt(key, sizeof(key), plain, cipher, sizeof(plain), 100) == RC4_OK,
+          "encrypt with discard");
+    check(rc4_crypt(key, sizeof(key), cipher, restored, sizeof(cipher), 100) == RC4_OK,
+          "decrypt with discard");
+    check(memcmp(plain, restored, sizeof(plain)) == 0, "same discard restores data");
+}
+
 int main(void)
 {
     test_classic_vectors();
@@ -302,6 +394,8 @@ int main(void)
     test_zero_length_and_errors();
     test_discard_equivalence();
     test_wipe();
+    test_key_lengths_and_large_stream();
+    test_discard_roundtrip();
 
     printf("RC4 tests: %d checks, %d failures\n", checks, failures);
     return failures == 0 ? 0 : 1;
