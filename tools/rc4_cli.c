@@ -34,6 +34,7 @@ static void print_usage(FILE *stream)
             "  --drop N            Discard N keystream bytes before processing\n"
             "  --output-raw        Write raw bytes to stdout instead of hex\n"
             "  --output-file PATH  Write raw bytes to a file\n"
+            "  --self-test         Run the built-in known-answer test\n"
             "  --version           Print the tool version\n"
             "  -h, --help          Show this help\n"
             "\n"
@@ -93,6 +94,25 @@ static void print_hex(const uint8_t *bytes, size_t length, FILE *stream)
         fputc(digits[bytes[index] & 0x0f], stream);
     }
     fputc('\n', stream);
+}
+
+static int run_self_test(void)
+{
+    static const uint8_t key[] = "Key";
+    static const uint8_t input[] = "Plaintext";
+    static const uint8_t expected[] = {
+        0xbb, 0xf3, 0x16, 0xe8, 0xd9, 0x40, 0xaf, 0x0a, 0xd3
+    };
+    uint8_t output[sizeof(input) - 1];
+
+    if (rc4_crypt(key, sizeof(key) - 1, input, output, sizeof(output), 0) != RC4_OK) {
+        return 1;
+    }
+    if (memcmp(output, expected, sizeof(expected)) != 0) {
+        return 1;
+    }
+    printf("self-test: OK (Key/Plaintext -> bbf316e8d940af0ad3)\n");
+    return 0;
 }
 
 static int read_all(FILE *stream, uint8_t **output, size_t *output_length)
@@ -188,6 +208,13 @@ int main(int argc, char **argv)
         }
         if (strcmp(argument, "--version") == 0) {
             printf("rc4-tool %s\n", RC4_TOOL_VERSION);
+            return 0;
+        }
+        if (strcmp(argument, "--self-test") == 0) {
+            if (run_self_test() != 0) {
+                fprintf(stderr, "self-test failed\n");
+                return 1;
+            }
             return 0;
         }
         if (strcmp(argument, "--output-raw") == 0) {

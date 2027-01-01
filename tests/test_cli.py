@@ -122,9 +122,16 @@ class Rc4CliTests(unittest.TestCase):
         help_result = run_cli("--help")
         self.assertEqual(help_result.returncode, 0)
         self.assertIn(b"WARNING: RC4 is cryptographically broken", help_result.stdout)
+        self.assertIn(b"--self-test", help_result.stdout)
         version_result = run_cli("--version")
         self.assertEqual(version_result.returncode, 0)
         self.assertIn(b"rc4-tool", version_result.stdout)
+
+    def test_self_test_succeeds(self):
+        result = run_cli("--self-test")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(b"self-test: OK", result.stdout)
+        self.assertIn(b"bbf316e8d940af0ad3", result.stdout)
 
     def test_usage_errors_exit_with_code_two(self):
         cases = [

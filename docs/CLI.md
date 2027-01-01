@@ -20,6 +20,7 @@ rc4-tool --key-hex HEX [input option] [options]
 | `--drop N` | Discard `N` keystream bytes first (non-negative decimal) |
 | `--output-raw` | Write raw bytes to stdout instead of lowercase hex |
 | `--output-file PATH` | Write raw bytes to a file |
+| `--self-test` | Run the built-in Key/Plaintext vector and print the result |
 | `--version` | Print `rc4-tool <version>` |
 | `-h`, `--help` | Print usage and the security warning |
 
