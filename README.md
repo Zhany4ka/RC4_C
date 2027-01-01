@@ -19,7 +19,7 @@ cipher, built for study and known-answer testing.
 | `tools/rc4_bias.c` | Second-byte keystream bias demonstration |
 | `examples/` | Round-trip and streaming examples |
 | `tests/test_rc4.c` | Known-answer, streaming, key-length, wipe and error tests (98 checks) |
-| `tests/test_cli.py` | CLI modes, round-trips, binary output and exit codes (11 tests) |
+| `tests/test_cli.py` | CLI modes, round-trips, binary output and exit codes (15 tests) |
 | `fuzz/` | libFuzzer round-trip harness (not run in development) |
 | `docs/` | Algorithm, API, test vectors |
 | `scripts/`, `Makefile` | Build and check entry points |
@@ -123,6 +123,8 @@ see [fuzz/README.md](fuzz/README.md).
 - [docs/BENCHMARK.md](docs/BENCHMARK.md) — benchmark method and sample output
 - [docs/BIAS.md](docs/BIAS.md) — keystream bias demonstration and sample output
 - [docs/MIGRATION.md](docs/MIGRATION.md) — upgrading from the original `Main.c`
+- [docs/DESIGN.md](docs/DESIGN.md) — layering, error handling and testing approach
+- [docs/TESTING.md](docs/TESTING.md) — check scripts, Make targets and fuzzing
 - [SECURITY.md](SECURITY.md) — scope and cautions
 - [CHANGELOG.md](CHANGELOG.md) — changes in this fork
 
