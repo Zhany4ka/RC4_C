@@ -7,7 +7,7 @@ CFLAGS ?= -std=c17 -O2 -Wall -Wextra -Wpedantic -Werror
 CPPFLAGS ?= -Iinclude
 OUT ?= out
 
-.PHONY: all demo cli test python-test examples benchmark check clean
+.PHONY: all demo cli test python-test examples benchmark bias check clean
 
 all: $(OUT)/rc4-demo $(OUT)/rc4-tool
 
@@ -32,6 +32,9 @@ $(OUT)/example-chunks: src/rc4.c examples/chunks.c include/rc4.h | $(OUT)
 $(OUT)/rc4-benchmark: src/rc4.c tools/rc4_benchmark.c include/rc4.h | $(OUT)
 	$(CC) $(CFLAGS) $(CPPFLAGS) src/rc4.c tools/rc4_benchmark.c -o $@
 
+$(OUT)/rc4-bias: src/rc4.c tools/rc4_bias.c include/rc4.h | $(OUT)
+	$(CC) $(CFLAGS) $(CPPFLAGS) src/rc4.c tools/rc4_bias.c -o $@
+
 demo: $(OUT)/rc4-demo
 	$(OUT)/rc4-demo
 
@@ -46,6 +49,9 @@ examples: $(OUT)/example-roundtrip $(OUT)/example-chunks
 
 benchmark: $(OUT)/rc4-benchmark
 	$(OUT)/rc4-benchmark
+
+bias: $(OUT)/rc4-bias
+	$(OUT)/rc4-bias 200000
 
 python-test: $(OUT)/rc4-tool
 	RC4_TOOL=$(OUT)/rc4-tool $(PYTHON) -m unittest discover -s tests -t .
